@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ipaddress-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiIpaddress",
+  "ontologySha256": "d0329becbaea869b49450c1337bb6a869f5211900376164ec5718296853940c6",
+  "ontologyMetadataSha256": "db7741e5dfb4358875b62c40774674493a6866600967f51a64f52c7ad43a5686",
+  "sdkTreeSha256": "84379c489d1b6bb84dbd865f726dae705a61f0322774c54a2ad91e65c3229c73",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "c154998a048983bbb74df365abd3db5d7a7549112ad406f2d4e14a2cbce4d8fa"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "cd5dd83bb6252ca5d2181ae290676cdee1ed783ca9c2086fe4111db90a394a34"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ff75970964a79a2bce133a4eb41d2a97729055402b90f0d5f759547ce6d78b01"
+    },
+    {
+      "path": "sdk/ontology/actions/flagScanRegistryEntry.ts",
+      "sha256": "8e1a77dbd62f5c68fd3ebe6b1ac822b8fa7c578085d015da3ba4ecaac6865610"
+    },
+    {
+      "path": "sdk/ontology/actions/logXrpcCommandInvocation.ts",
+      "sha256": "7ca6c3893e3402d14555a824572d836edf146ae13159ae0f99f529f4e1582332"
+    },
+    {
+      "path": "sdk/ontology/actions/propagatePrefixDelegation.ts",
+      "sha256": "f4abf0d73d0bf0bca49733469c12b3e0e3b648dfcb2936a22f50d382ea0afdff"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyAsnAuthority.ts",
+      "sha256": "f3fb51da2382fd5482f183033ff4fb135ca0a515ae4c70053af14b2b158bb272"
+    },
+    {
+      "path": "sdk/ontology/actions/writeIpAddressRecord.ts",
+      "sha256": "cbc4a1d709ba61b0f98a12f34828a48a94251ce25ffc66002203d57bc062ed9f"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "db0624aeb38265d596fadbe370f7f5f6b2cd421423e78d5a7ba0e6c8605e886a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "d40371f6108b95120455948fb7442e110b5855713d9a6fe2ff6bfbd05ef03de1"
+    },
+    {
+      "path": "sdk/ontology/objects/AutonomousSystemNumber.ts",
+      "sha256": "f4514d5b910f1f0b61147a084ba34dd5d76243cfa20d14c72e1957aa03d5475b"
+    },
+    {
+      "path": "sdk/ontology/objects/IpAddressRecord.ts",
+      "sha256": "1c141bd77dfd4f68e397c51df55dc5e6608000a73264ed73a6efd0b51738cc60"
+    },
+    {
+      "path": "sdk/ontology/objects/IpRegistryCommand.ts",
+      "sha256": "65eeff4bcbaaa83c0c2baafeea4e5627ba046060b0c62ce82c7bb1bbfd4efabc"
+    },
+    {
+      "path": "sdk/ontology/objects/PeeringSession.ts",
+      "sha256": "a658e4456d57d88b96bec48b8041aa2bdb94e3181874cd2651b81b0fe193b6a1"
+    },
+    {
+      "path": "sdk/ontology/objects/PrefixAllocation.ts",
+      "sha256": "9f8b59df3bb5ec48dfc86e909dfa2c4d5b0ffb3932785610cc5023d24b4c0972"
+    },
+    {
+      "path": "sdk/ontology/objects/ScanRegistryEntry.ts",
+      "sha256": "9a817beef98569f9ea1f7ff4cabb49d75ab7ae32bd766671c62661b93b5b7ca2"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
