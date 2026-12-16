@@ -2,7 +2,7 @@
   "actionTypes": {
     "flag-scan-registry-entry": {
       "apiName": "flag-scan-registry-entry",
-      "description": "Flag a scan registry entry for manual review based on abuse analysis results.",
+      "description": "Flags a scan registry entry as abusive based on geoAbuse analysis thresholds.",
       "displayName": "Flag Scan Registry Entry",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -65,12 +74,12 @@
             }
           }
         },
-        "firstSeenAt": {
+        "flaggedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "FirstSeenAt",
+          "displayName": "FlaggedAt",
           "required": false,
           "typeClasses": []
         },
@@ -118,39 +127,48 @@
           "required": false,
           "typeClasses": []
         },
-        "lastWrittenAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastWrittenAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "openPortCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "OpenPortCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "scanSource": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ScanSource",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "scannedIp": {
+        "scanProtocol": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ScannedIp",
+          "displayName": "ScanProtocol",
+          "required": true,
+          "typeClasses": []
+        },
+        "scanSourceIp": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ScanSourceIp",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetPrefixCidr": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetPrefixCidr",
           "required": true,
           "typeClasses": []
         },
@@ -178,7 +196,7 @@
     },
     "log-xrpc-command-invocation": {
       "apiName": "log-xrpc-command-invocation",
-      "description": "Record metadata about an XRPC command invocation including duration and outcome.",
+      "description": "Records an XRPC command invocation with its execution mode and validation digest.",
       "displayName": "Log XRPC Command Invocation",
       "operations": [
         {
@@ -187,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "commandName": {
           "dataType": {
             "type": "string"
@@ -203,15 +230,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "durationMs": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "DurationMs",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -303,22 +321,31 @@
           "required": true,
           "typeClasses": []
         },
-        "succeeded": {
+        "isSuccessful": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "Succeeded",
-          "required": false,
+          "displayName": "IsSuccessful",
+          "required": true,
           "typeClasses": []
         },
-        "targetCollection": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetCollection",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -345,7 +372,7 @@
     },
     "propagate-prefix-delegation": {
       "apiName": "propagate-prefix-delegation",
-      "description": "Propagate a prefix delegation from a parent prefix to a child prefix in the authority chain.",
+      "description": "Propagates a prefix delegation chain from RIR through NIR to the end holder.",
       "displayName": "Propagate Prefix Delegation",
       "operations": [
         {
@@ -354,13 +381,13 @@
         }
       ],
       "parameters": {
-        "allocatedTo": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AllocatedTo",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -378,7 +405,7 @@
           },
           "description": "",
           "displayName": "DelegationDepth",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -461,21 +488,30 @@
             }
           }
         },
-        "isDelegated": {
+        "holderOrganization": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HolderOrganization",
+          "required": true,
+          "typeClasses": []
+        },
+        "isDelegationActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDelegated",
+          "displayName": "IsDelegationActive",
           "required": false,
           "typeClasses": []
         },
-        "lastWrittenAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastWrittenAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -488,13 +524,22 @@
           "required": true,
           "typeClasses": []
         },
-        "rirAuthority": {
+        "propagatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PropagatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RirAuthority",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -521,7 +566,7 @@
     },
     "verify-asn-authority": {
       "apiName": "verify-asn-authority",
-      "description": "Verify an ASN's authority chain against RIR delegated statistics and mark as verified.",
+      "description": "Runs authority verification for an ASN against RIR delegated-stats and RDAP sources.",
       "displayName": "Verify ASN Authority",
       "operations": [
         {
@@ -536,6 +581,24 @@
           },
           "description": "",
           "displayName": "AsnNumber",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "countryCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CountryCode",
           "required": true,
           "typeClasses": []
         },
@@ -628,49 +691,49 @@
             }
           }
         },
-        "isActive": {
+        "isAuthorityVerified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsAuthorityVerified",
           "required": false,
           "typeClasses": []
         },
-        "lastWrittenAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastWrittenAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "orgName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrgName",
-          "required": true,
-          "typeClasses": []
-        },
-        "peerCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "PeerCount",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "rirRegion": {
+        "organizationName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RirRegion",
+          "displayName": "OrganizationName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rirAuthority": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RirAuthority",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -690,6 +753,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verificationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VerificationDigest",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-asn-authority",
@@ -697,7 +769,7 @@
     },
     "write-ip-address-record": {
       "apiName": "write-ip-address-record",
-      "description": "Write or update an IP address record to the PDS substrate via the XRPC write path.",
+      "description": "Creates or updates an IP address record in the registry with geolocation and abuse scoring data.",
       "displayName": "Write IP Address Record",
       "operations": [
         {
@@ -712,6 +784,15 @@
           },
           "description": "",
           "displayName": "AbuseScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -769,13 +850,22 @@
             }
           }
         },
-        "geoCountryCode": {
+        "geographicLatitude": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "GeoCountryCode",
+          "displayName": "GeographicLatitude",
           "required": true,
+          "typeClasses": []
+        },
+        "geographicLongitude": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "GeographicLongitude",
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -822,21 +912,21 @@
           "required": true,
           "typeClasses": []
         },
-        "isVerified": {
+        "isFlagged": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "IsFlagged",
           "required": false,
           "typeClasses": []
         },
-        "lastWrittenAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastWrittenAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -847,6 +937,15 @@
           "description": "",
           "displayName": "PrefixLength",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -874,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-ipaddress under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AutonomousSystemNumber": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -993,19 +1084,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "ipAddressRecords",
+          "apiName": "owningAutonomousSystem",
           "cardinality": "ONE",
-          "displayName": "ipAddressRecords",
+          "displayName": "owningAutonomousSystem",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IpAddressRecord.assigned-to-asn.AutonomousSystemNumber",
-          "objectTypeApiName": "IpAddressRecord",
+          "linkTypeRid": "ri.PrefixAllocation.owned-by-autonomous-system.AutonomousSystemNumber",
+          "objectTypeApiName": "PrefixAllocation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "peeringSessions",
-          "cardinality": "MANY",
-          "displayName": "peeringSessions",
-          "linkTypeRid": "ri.AutonomousSystemNumber.peers-with-asn.PeeringSession",
+          "apiName": "peerAutonomousSystem",
+          "cardinality": "ONE",
+          "displayName": "peerAutonomousSystem",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PeeringSession.peers-with-autonomous-system.AutonomousSystemNumber",
           "objectTypeApiName": "PeeringSession",
           "status": "ACTIVE"
         }
@@ -1014,7 +1106,7 @@
         "aliases": [],
         "apiName": "AutonomousSystemNumber",
         "datasources": [],
-        "description": "An Autonomous System Number (ASN) entry in the registry with peering and routing authority chain.",
+        "description": "An Autonomous System Number (ASN) registered with an RIR, with peering and routing authority metadata.",
         "displayName": "Autonomous System Number",
         "icon": {
           "color": "#2D72D2",
@@ -1030,6 +1122,30 @@
             },
             "displayName": "AsnNumber",
             "rid": "ri.AutonomousSystemNumber.asnNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AutonomousSystemNumber.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "countryCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CountryCode",
+            "rid": "ri.AutonomousSystemNumber.countryCode",
             "status": {
               "type": "active"
             },
@@ -1096,60 +1212,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isAuthorityVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.AutonomousSystemNumber.isActive",
+            "displayName": "IsAuthorityVerified",
+            "rid": "ri.AutonomousSystemNumber.isAuthorityVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastWrittenAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastWrittenAt",
-            "rid": "ri.AutonomousSystemNumber.lastWrittenAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "orgName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OrgName",
-            "rid": "ri.AutonomousSystemNumber.orgName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AutonomousSystemNumber.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "peerCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "PeerCount",
-            "rid": "ri.AutonomousSystemNumber.peerCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "rirRegion": {
+          "organizationName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RirRegion",
-            "rid": "ri.AutonomousSystemNumber.rirRegion",
+            "displayName": "OrganizationName",
+            "rid": "ri.AutonomousSystemNumber.organizationName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AutonomousSystemNumber.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rirAuthority": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RirAuthority",
+            "rid": "ri.AutonomousSystemNumber.rirAuthority",
             "status": {
               "type": "active"
             },
@@ -1179,6 +1295,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verificationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VerificationDigest",
+            "rid": "ri.AutonomousSystemNumber.verificationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AutonomousSystemNumber",
@@ -1190,7 +1318,7 @@
     "IpAddressRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1199,28 +1327,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentPrefix",
+          "apiName": "containingPrefix",
           "cardinality": "ONE",
-          "displayName": "parentPrefix",
+          "displayName": "containingPrefix",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.PrefixAllocation.contains-ip-address.IpAddressRecord",
           "objectTypeApiName": "PrefixAllocation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "assignedAsns",
+          "apiName": "relatedScanEntries",
           "cardinality": "MANY",
-          "displayName": "assignedAsns",
-          "linkTypeRid": "ri.IpAddressRecord.assigned-to-asn.AutonomousSystemNumber",
-          "objectTypeApiName": "AutonomousSystemNumber",
+          "displayName": "relatedScanEntries",
+          "linkTypeRid": "ri.IpAddressRecord.targets-scan-registry-entry.ScanRegistryEntry",
+          "objectTypeApiName": "ScanRegistryEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "scanEntries",
+          "apiName": "relatedCommands",
           "cardinality": "MANY",
-          "displayName": "scanEntries",
-          "linkTypeRid": "ri.IpAddressRecord.observes-scan-entry.ScanRegistryEntry",
-          "objectTypeApiName": "ScanRegistryEntry",
+          "displayName": "relatedCommands",
+          "linkTypeRid": "ri.IpAddressRecord.invoked-by-command.IpRegistryCommand",
+          "objectTypeApiName": "IpRegistryCommand",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ip-registry-atonami-to-repository-anchor.IpAddressRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ip-registry-atonami-to-canonical-parent.IpAddressRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1228,7 +1374,7 @@
         "aliases": [],
         "apiName": "IpAddressRecord",
         "datasources": [],
-        "description": "A single IP address entry in the registry, written to the PDS substrate with authority-chain provenance.",
+        "description": "A single IP address entry in the registry with geolocation, abuse scoring, and RIR delegation metadata.",
         "displayName": "IP Address Record",
         "icon": {
           "color": "#2D72D2",
@@ -1244,6 +1390,18 @@
             },
             "displayName": "AbuseScore",
             "rid": "ri.IpAddressRecord.abuseScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IpAddressRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1298,12 +1456,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "geoCountryCode": {
+          "geographicLatitude": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "GeoCountryCode",
-            "rid": "ri.IpAddressRecord.geoCountryCode",
+            "displayName": "GeographicLatitude",
+            "rid": "ri.IpAddressRecord.geographicLatitude",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "geographicLongitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "GeographicLongitude",
+            "rid": "ri.IpAddressRecord.geographicLongitude",
             "status": {
               "type": "active"
             },
@@ -1334,24 +1504,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isFlagged": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.IpAddressRecord.isVerified",
+            "displayName": "IsFlagged",
+            "rid": "ri.IpAddressRecord.isFlagged",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastWrittenAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastWrittenAt",
-            "rid": "ri.IpAddressRecord.lastWrittenAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IpAddressRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1364,6 +1534,18 @@
             },
             "displayName": "PrefixLength",
             "rid": "ri.IpAddressRecord.prefixLength",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IpAddressRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1404,20 +1586,30 @@
     "IpRegistryCommand": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [],
+      "linkTypes": [
+        {
+          "apiName": "invokingIpAddress",
+          "cardinality": "ONE",
+          "displayName": "invokingIpAddress",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IpAddressRecord.invoked-by-command.IpRegistryCommand",
+          "objectTypeApiName": "IpAddressRecord",
+          "status": "ACTIVE"
+        }
+      ],
       "objectType": {
         "aliases": [],
         "apiName": "IpRegistryCommand",
         "datasources": [],
-        "description": "A record of one of the 37 XRPC commands executed against the PDS write path, tracking invocation metadata.",
-        "displayName": "Registry Command",
+        "description": "An XRPC command invocation record tracking the execution of registry write operations against the etzhayyim substrate.",
+        "displayName": "IP Registry Command",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1426,6 +1618,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IpRegistryCommand.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "commandName": {
             "dataType": {
               "type": "string"
@@ -1444,18 +1648,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.IpRegistryCommand.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "durationMs": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "DurationMs",
-            "rid": "ri.IpRegistryCommand.durationMs",
             "status": {
               "type": "active"
             },
@@ -1522,24 +1714,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "succeeded": {
+          "isSuccessful": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "Succeeded",
-            "rid": "ri.IpRegistryCommand.succeeded",
+            "displayName": "IsSuccessful",
+            "rid": "ri.IpRegistryCommand.isSuccessful",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetCollection": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetCollection",
-            "rid": "ri.IpRegistryCommand.targetCollection",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IpRegistryCommand.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IpRegistryCommand.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1580,7 +1784,7 @@
     "PeeringSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1589,11 +1793,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "peerAsn",
-          "cardinality": "ONE",
-          "displayName": "peerAsn",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AutonomousSystemNumber.peers-with-asn.PeeringSession",
+          "apiName": "peeringSessions",
+          "cardinality": "MANY",
+          "displayName": "peeringSessions",
+          "linkTypeRid": "ri.PeeringSession.peers-with-autonomous-system.AutonomousSystemNumber",
           "objectTypeApiName": "AutonomousSystemNumber",
           "status": "ACTIVE"
         }
@@ -1602,7 +1805,7 @@
         "aliases": [],
         "apiName": "PeeringSession",
         "datasources": [],
-        "description": "A peering relationship between two autonomous systems, tracked via peeringRirRegistry analysis.",
+        "description": "A BGP peering relationship between two autonomous systems with session state and policy metadata.",
         "displayName": "Peering Session",
         "icon": {
           "color": "#2D72D2",
@@ -1612,6 +1815,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PeeringSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1648,12 +1863,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "exchangePoint": {
+          "establishedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "ExchangePoint",
-            "rid": "ri.PeeringSession.exchangePoint",
+            "displayName": "EstablishedAt",
+            "rid": "ri.PeeringSession.establishedAt",
             "status": {
               "type": "active"
             },
@@ -1684,60 +1899,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSettled": {
+          "isSessionActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSettled",
-            "rid": "ri.PeeringSession.isSettled",
+            "displayName": "IsSessionActive",
+            "rid": "ri.PeeringSession.isSessionActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastWrittenAt": {
+          "lastFlapAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastWrittenAt",
-            "rid": "ri.PeeringSession.lastWrittenAt",
+            "displayName": "LastFlapAt",
+            "rid": "ri.PeeringSession.lastFlapAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "peerAsnA": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "PeerAsnA",
-            "rid": "ri.PeeringSession.peerAsnA",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "peerAsnB": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "PeerAsnB",
-            "rid": "ri.PeeringSession.peerAsnB",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "peeringType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PeeringType",
-            "rid": "ri.PeeringSession.peeringType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PeeringSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "peeringPolicy": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PeeringPolicy",
+            "rid": "ri.PeeringSession.peeringPolicy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PeeringSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionType",
+            "rid": "ri.PeeringSession.sessionType",
             "status": {
               "type": "active"
             },
@@ -1778,7 +2005,7 @@
     "PrefixAllocation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1787,11 +2014,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "ipAddressRecords",
+          "apiName": "containedIpRecords",
           "cardinality": "MANY",
-          "displayName": "ipAddressRecords",
+          "displayName": "containedIpRecords",
           "linkTypeRid": "ri.PrefixAllocation.contains-ip-address.IpAddressRecord",
           "objectTypeApiName": "IpAddressRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "ownedPrefixAllocations",
+          "cardinality": "MANY",
+          "displayName": "ownedPrefixAllocations",
+          "linkTypeRid": "ri.PrefixAllocation.owned-by-autonomous-system.AutonomousSystemNumber",
+          "objectTypeApiName": "AutonomousSystemNumber",
           "status": "ACTIVE"
         }
       ],
@@ -1799,7 +2034,7 @@
         "aliases": [],
         "apiName": "PrefixAllocation",
         "datasources": [],
-        "description": "An IP prefix allocation record linking RIR delegated blocks to downstream providers.",
+        "description": "An IP prefix allocation delegated from an RIR through NIR or ISP to an end holder.",
         "displayName": "Prefix Allocation",
         "icon": {
           "color": "#2D72D2",
@@ -1809,12 +2044,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allocatedTo": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AllocatedTo",
-            "rid": "ri.PrefixAllocation.allocatedTo",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PrefixAllocation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1893,24 +2128,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDelegated": {
+          "holderOrganization": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDelegated",
-            "rid": "ri.PrefixAllocation.isDelegated",
+            "displayName": "HolderOrganization",
+            "rid": "ri.PrefixAllocation.holderOrganization",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastWrittenAt": {
+          "isDelegationActive": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastWrittenAt",
-            "rid": "ri.PrefixAllocation.lastWrittenAt",
+            "displayName": "IsDelegationActive",
+            "rid": "ri.PrefixAllocation.isDelegationActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PrefixAllocation.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1929,12 +2176,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rirAuthority": {
+          "propagatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PropagatedAt",
+            "rid": "ri.PrefixAllocation.propagatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RirAuthority",
-            "rid": "ri.PrefixAllocation.rirAuthority",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PrefixAllocation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1975,7 +2234,7 @@
     "ScanRegistryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1984,11 +2243,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "observedIp",
+          "apiName": "targetedIpAddress",
           "cardinality": "ONE",
-          "displayName": "observedIp",
+          "displayName": "targetedIpAddress",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IpAddressRecord.observes-scan-entry.ScanRegistryEntry",
+          "linkTypeRid": "ri.IpAddressRecord.targets-scan-registry-entry.ScanRegistryEntry",
           "objectTypeApiName": "IpAddressRecord",
           "status": "ACTIVE"
         }
@@ -1997,7 +2256,7 @@
         "aliases": [],
         "apiName": "ScanRegistryEntry",
         "datasources": [],
-        "description": "An entry from scan registry analysis tracking which IPs are actively observed in network scans.",
+        "description": "An entry in the scan registry tracking active network scanning activity against IP ranges.",
         "displayName": "Scan Registry Entry",
         "icon": {
           "color": "#2D72D2",
@@ -2007,6 +2266,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScanRegistryEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2055,12 +2326,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "firstSeenAt": {
+          "flaggedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "FirstSeenAt",
-            "rid": "ri.ScanRegistryEntry.firstSeenAt",
+            "displayName": "FlaggedAt",
+            "rid": "ri.ScanRegistryEntry.flaggedAt",
             "status": {
               "type": "active"
             },
@@ -2091,48 +2362,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastWrittenAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastWrittenAt",
-            "rid": "ri.ScanRegistryEntry.lastWrittenAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "openPortCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "OpenPortCount",
-            "rid": "ri.ScanRegistryEntry.openPortCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "scanSource": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ScanSource",
-            "rid": "ri.ScanRegistryEntry.scanSource",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScanRegistryEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scannedIp": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ScannedIp",
-            "rid": "ri.ScanRegistryEntry.scannedIp",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScanRegistryEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scanProtocol": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ScanProtocol",
+            "rid": "ri.ScanRegistryEntry.scanProtocol",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scanSourceIp": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ScanSourceIp",
+            "rid": "ri.ScanRegistryEntry.scanSourceIp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetPrefixCidr": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetPrefixCidr",
+            "rid": "ri.ScanRegistryEntry.targetPrefixCidr",
             "status": {
               "type": "active"
             },
@@ -2169,54 +2452,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ipRegistryAtonamiGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ipRegistryAtonamiGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ip-registry-atonami-to-repository-anchor.IpAddressRecord",
+          "objectTypeApiName": "IpAddressRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ipRegistryAtonamiDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ipRegistryAtonamiDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ip-registry-atonami-to-canonical-parent.IpAddressRecord",
+          "objectTypeApiName": "IpAddressRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiIpaddress",
-    "description": "Ontology for the PDS write-path that manages IP address, ASN, prefix, and peering registry records via 37 XRPC commands backed by the etzhayyim substrate.",
-    "displayName": "IPAddress Registry Write Path",
+    "description": "Governed ontology for IP address, ASN, prefix, and peering registry records written to the etzhayyim substrate via XRPC commands.",
+    "displayName": "IP Address & ASN Registry Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ipaddress-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

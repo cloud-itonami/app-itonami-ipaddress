@@ -17,6 +17,18 @@ export namespace verifyAsnAuthority {
       nullable: false;
       type: 'integer';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    countryCode: {
+      displayName: 'CountryCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,34 +59,34 @@ export namespace verifyAsnAuthority {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isAuthorityVerified: {
+      displayName: 'IsAuthorityVerified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastWrittenAt: {
-      displayName: 'LastWrittenAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    orgName: {
-      displayName: 'OrgName';
+    organizationName: {
+      displayName: 'OrganizationName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    peerCount: {
-      displayName: 'PeerCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    rirRegion: {
-      displayName: 'RirRegion';
+    rirAuthority: {
+      displayName: 'RirAuthority';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -89,13 +101,23 @@ export namespace verifyAsnAuthority {
       nullable: false;
       type: 'string';
     };
+    verificationDigest: {
+      displayName: 'VerificationDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Verify an ASN's authority chain against RIR delegated statistics and mark as verified.
+   * Runs authority verification for an ASN against RIR delegated-stats and RDAP sources.
    */
   export interface Params {
     readonly asnNumber: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly countryCode: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,25 +129,27 @@ export namespace verifyAsnAuthority {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isAuthorityVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastWrittenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly orgName: ActionParam.PrimitiveType<'string'>;
+    readonly organizationName: ActionParam.PrimitiveType<'string'>;
 
-    readonly peerCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly rirRegion: ActionParam.PrimitiveType<'string'>;
+    readonly rirAuthority?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verificationDigest?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Verify an ASN's authority chain against RIR delegated statistics and mark as verified.
+     * Runs authority verification for an ASN against RIR delegated-stats and RDAP sources.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyAsnAuthority.Params,
@@ -140,30 +164,33 @@ export namespace verifyAsnAuthority {
 }
 
 /**
- * Verify an ASN's authority chain against RIR delegated statistics and mark as verified.
+ * Runs authority verification for an ASN against RIR delegated-stats and RDAP sources.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} asnNumber
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} countryCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastWrittenAt]
- * @param {ActionParam.PrimitiveType<"string">} orgName
- * @param {ActionParam.PrimitiveType<"integer">} [peerCount]
- * @param {ActionParam.PrimitiveType<"string">} rirRegion
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAuthorityVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} organizationName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [rirAuthority]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [verificationDigest]
  */
 export interface verifyAsnAuthority extends ActionDefinition<verifyAsnAuthority.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyAsnAuthority';
-    description: "Verify an ASN's authority chain against RIR delegated statistics and mark as verified.";
+    description: 'Runs authority verification for an ASN against RIR delegated-stats and RDAP sources.';
     displayName: 'Verify ASN Authority';
     modifiedEntities: {
       AutonomousSystemNumber: {

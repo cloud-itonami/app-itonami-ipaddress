@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IpAddressRecord } from './IpAddressRecord.js';
+import type { AutonomousSystemNumber } from './AutonomousSystemNumber.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +18,34 @@ import type {
 
 export namespace PrefixAllocation {
   export type PropertyKeys =
-    | 'allocatedTo'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'delegationDepth'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDelegated'
-    | 'lastWrittenAt'
+    | 'holderOrganization'
+    | 'isDelegationActive'
+    | 'ontologyVerificationState'
     | 'prefixCidr'
-    | 'rirAuthority'
+    | 'propagatedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ipAddressRecords: IpAddressRecord.ObjectSet;
+    readonly containedIpRecords: IpAddressRecord.ObjectSet;
+    readonly ownedPrefixAllocations: AutonomousSystemNumber.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllocatedTo'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allocatedTo: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +85,21 @@ export namespace PrefixAllocation {
     /**
      *   property status: active
      *
-     *   display name: 'IsDelegated'
+     *   display name: 'HolderOrganization'
      */
-    readonly isDelegated: $PropType['boolean'] | undefined;
+    readonly holderOrganization: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastWrittenAt'
+     *   display name: 'IsDelegationActive'
      */
-    readonly lastWrittenAt: $PropType['timestamp'] | undefined;
+    readonly isDelegationActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +109,15 @@ export namespace PrefixAllocation {
     /**
      *   property status: active
      *
-     *   display name: 'RirAuthority'
+     *   display name: 'PropagatedAt'
      */
-    readonly rirAuthority: $PropType['string'] | undefined;
+    readonly propagatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +160,7 @@ export interface PrefixAllocation extends $ObjectTypeDefinition {
     strictProps: PrefixAllocation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PrefixAllocation';
-    description: 'An IP prefix allocation record linking RIR delegated blocks to downstream providers.';
+    description: 'An IP prefix allocation delegated from an RIR through NIR or ISP to an end holder.';
     displayName: 'Prefix Allocation';
     icon: {
       type: 'blueprint';
@@ -153,13 +169,14 @@ export interface PrefixAllocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ipAddressRecords: $ObjectMetadata.Link<IpAddressRecord, true>;
+      containedIpRecords: $ObjectMetadata.Link<IpAddressRecord, true>;
+      ownedPrefixAllocations: $ObjectMetadata.Link<AutonomousSystemNumber, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +185,9 @@ export interface PrefixAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllocatedTo'
+       *   display name: 'CanonicalTargetId'
        */
-      allocatedTo: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,15 +227,21 @@ export interface PrefixAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDelegated'
+       *   display name: 'HolderOrganization'
        */
-      isDelegated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      holderOrganization: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastWrittenAt'
+       *   display name: 'IsDelegationActive'
        */
-      lastWrittenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isDelegationActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +251,15 @@ export interface PrefixAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RirAuthority'
+       *   display name: 'PropagatedAt'
        */
-      rirAuthority: $PropertyDef<'string', 'nullable', 'single'>;
+      propagatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

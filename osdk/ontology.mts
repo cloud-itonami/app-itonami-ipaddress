@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ipaddress under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objIpAddressRecord = defineObject({
   apiName: "IpAddressRecord",
   displayName: "IP Address Record",
   pluralDisplayName: "IP Address Records",
-  description: "A single IP address entry in the registry, written to the PDS substrate with authority-chain provenance.",
+  description: "A single IP address entry in the registry with geolocation, abuse scoring, and RIR delegation metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,14 +136,17 @@ export const objIpAddressRecord = defineObject({
     entityId: str(),
     ipAddress: str(),
     prefixLength: int(),
-    geoCountryCode: str(),
+    geographicLatitude: dbl(),
+    geographicLongitude: dbl(),
     abuseScore: dbl(),
-    lastWrittenAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isFlagged: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +156,25 @@ export const objAutonomousSystemNumber = defineObject({
   apiName: "AutonomousSystemNumber",
   displayName: "Autonomous System Number",
   pluralDisplayName: "Autonomous System Numbers",
-  description: "An Autonomous System Number (ASN) entry in the registry with peering and routing authority chain.",
+  description: "An Autonomous System Number (ASN) registered with an RIR, with peering and routing authority metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     asnNumber: int(),
-    orgName: str(),
-    rirRegion: str(),
-    peerCount: int(),
-    lastWrittenAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    organizationName: str(),
+    countryCode: str(),
+    rirAuthority: str(),
+    isAuthorityVerified: bool(),
+    verificationDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,22 +184,24 @@ export const objPrefixAllocation = defineObject({
   apiName: "PrefixAllocation",
   displayName: "Prefix Allocation",
   pluralDisplayName: "Prefix Allocations",
-  description: "An IP prefix allocation record linking RIR delegated blocks to downstream providers.",
+  description: "An IP prefix allocation delegated from an RIR through NIR or ISP to an end holder.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     prefixCidr: str(),
-    allocatedTo: str(),
-    rirAuthority: str(),
     delegationDepth: int(),
-    lastWrittenAt: ts(),
-    isDelegated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    holderOrganization: str(),
+    isDelegationActive: bool(),
+    propagatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,22 +211,24 @@ export const objPeeringSession = defineObject({
   apiName: "PeeringSession",
   displayName: "Peering Session",
   pluralDisplayName: "Peering Sessions",
-  description: "A peering relationship between two autonomous systems, tracked via peeringRirRegistry analysis.",
+  description: "A BGP peering relationship between two autonomous systems with session state and policy metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    peerAsnA: int(),
-    peerAsnB: int(),
-    peeringType: str(),
-    exchangePoint: str(),
-    lastWrittenAt: ts(),
-    isSettled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sessionType: str(),
+    peeringPolicy: str(),
+    isSessionActive: bool(),
+    establishedAt: ts(),
+    lastFlapAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,22 +238,24 @@ export const objScanRegistryEntry = defineObject({
   apiName: "ScanRegistryEntry",
   displayName: "Scan Registry Entry",
   pluralDisplayName: "Scan Registry Entrys",
-  description: "An entry from scan registry analysis tracking which IPs are actively observed in network scans.",
+  description: "An entry in the scan registry tracking active network scanning activity against IP ranges.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    scannedIp: str(),
-    scanSource: str(),
-    openPortCount: int(),
-    firstSeenAt: ts(),
-    lastWrittenAt: ts(),
+    scanSourceIp: str(),
+    targetPrefixCidr: str(),
+    scanProtocol: str(),
     isFlagged: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    flaggedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,23 +263,24 @@ export const objScanRegistryEntry = defineObject({
 
 export const objIpRegistryCommand = defineObject({
   apiName: "IpRegistryCommand",
-  displayName: "Registry Command",
-  pluralDisplayName: "Registry Commands",
-  description: "A record of one of the 37 XRPC commands executed against the PDS write path, tracking invocation metadata.",
+  displayName: "IP Registry Command",
+  pluralDisplayName: "IP Registry Commands",
+  description: "An XRPC command invocation record tracking the execution of registry write operations against the etzhayyim substrate.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     commandName: str(),
-    targetCollection: str(),
     invokedAt: ts(),
-    durationMs: int(),
-    succeeded: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isSuccessful: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -234,51 +291,51 @@ export const linkContainsIpAddress = defineLink({
   one: {
     object: objPrefixAllocation,
     metadata: {
-      apiName: "ipAddressRecords",
-      displayName: "ipAddressRecords",
-      pluralDisplayName: "ipAddressRecords",
+      apiName: "containedIpRecords",
+      displayName: "containedIpRecords",
+      pluralDisplayName: "containedIpRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIpAddressRecord,
     metadata: {
-      apiName: "parentPrefix",
-      displayName: "parentPrefix",
-      pluralDisplayName: "parentPrefix",
+      apiName: "containingPrefix",
+      displayName: "containingPrefix",
+      pluralDisplayName: "containingPrefix",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAssignedToAsn = defineLink({
-  apiName: "assignedToAsn",
+export const linkOwnedByAutonomousSystem = defineLink({
+  apiName: "ownedByAutonomousSystem",
   one: {
-    object: objIpAddressRecord,
+    object: objPrefixAllocation,
     metadata: {
-      apiName: "assignedAsns",
-      displayName: "assignedAsns",
-      pluralDisplayName: "assignedAsns",
+      apiName: "ownedPrefixAllocations",
+      displayName: "ownedPrefixAllocations",
+      pluralDisplayName: "ownedPrefixAllocations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAutonomousSystemNumber,
     metadata: {
-      apiName: "ipAddressRecords",
-      displayName: "ipAddressRecords",
-      pluralDisplayName: "ipAddressRecords",
+      apiName: "owningAutonomousSystem",
+      displayName: "owningAutonomousSystem",
+      pluralDisplayName: "owningAutonomousSystem",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPeersWithAsn = defineLink({
-  apiName: "peersWithAsn",
+export const linkPeersWithAutonomousSystem = defineLink({
+  apiName: "peersWithAutonomousSystem",
   one: {
-    object: objAutonomousSystemNumber,
+    object: objPeeringSession,
     metadata: {
       apiName: "peeringSessions",
       displayName: "peeringSessions",
@@ -287,51 +344,120 @@ export const linkPeersWithAsn = defineLink({
     },
   },
   toMany: {
-    object: objPeeringSession,
+    object: objAutonomousSystemNumber,
     metadata: {
-      apiName: "peerAsn",
-      displayName: "peerAsn",
-      pluralDisplayName: "peerAsn",
+      apiName: "peerAutonomousSystem",
+      displayName: "peerAutonomousSystem",
+      pluralDisplayName: "peerAutonomousSystem",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkObservesScanEntry = defineLink({
-  apiName: "observesScanEntry",
+export const linkTargetsScanRegistryEntry = defineLink({
+  apiName: "targetsScanRegistryEntry",
   one: {
     object: objIpAddressRecord,
     metadata: {
-      apiName: "scanEntries",
-      displayName: "scanEntries",
-      pluralDisplayName: "scanEntries",
+      apiName: "relatedScanEntries",
+      displayName: "relatedScanEntries",
+      pluralDisplayName: "relatedScanEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objScanRegistryEntry,
     metadata: {
-      apiName: "observedIp",
-      displayName: "observedIp",
-      pluralDisplayName: "observedIp",
+      apiName: "targetedIpAddress",
+      displayName: "targetedIpAddress",
+      pluralDisplayName: "targetedIpAddress",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkInvokedByCommand = defineLink({
+  apiName: "invokedByCommand",
+  one: {
+    object: objIpAddressRecord,
+    metadata: {
+      apiName: "relatedCommands",
+      displayName: "relatedCommands",
+      pluralDisplayName: "relatedCommands",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIpRegistryCommand,
+    metadata: {
+      apiName: "invokingIpAddress",
+      displayName: "invokingIpAddress",
+      pluralDisplayName: "invokingIpAddress",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ipRegistryAtonamiToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "ipRegistryAtonamiGovernedRecords",
+      displayName: "ipRegistryAtonamiGovernedRecords",
+      pluralDisplayName: "ipRegistryAtonamiGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIpAddressRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ipRegistryAtonamiToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ipRegistryAtonamiDomainItems",
+      displayName: "ipRegistryAtonamiDomainItems",
+      pluralDisplayName: "ipRegistryAtonamiDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIpAddressRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionWriteIpAddressRecord = defineCreateObjectAction({
   objectType: objIpAddressRecord,
   apiName: "write-ip-address-record",
   displayName: "Write IP Address Record",
-  description: "Write or update an IP address record to the PDS substrate via the XRPC write path.",
+  description: "Creates or updates an IP address record in the registry with geolocation and abuse scoring data.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     ipAddress: reqStr(),
     prefixLength: reqInt(),
-    geoCountryCode: reqStr(),
+    geographicLatitude: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -344,13 +470,13 @@ export const actionVerifyAsnAuthority = defineCreateObjectAction({
   objectType: objAutonomousSystemNumber,
   apiName: "verify-asn-authority",
   displayName: "Verify ASN Authority",
-  description: "Verify an ASN's authority chain against RIR delegated statistics and mark as verified.",
+  description: "Runs authority verification for an ASN against RIR delegated-stats and RDAP sources.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     asnNumber: reqInt(),
-    orgName: reqStr(),
-    rirRegion: reqStr(),
+    organizationName: reqStr(),
+    countryCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +489,13 @@ export const actionPropagatePrefixDelegation = defineCreateObjectAction({
   objectType: objPrefixAllocation,
   apiName: "propagate-prefix-delegation",
   displayName: "Propagate Prefix Delegation",
-  description: "Propagate a prefix delegation from a parent prefix to a child prefix in the authority chain.",
+  description: "Propagates a prefix delegation chain from RIR through NIR to the end holder.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     prefixCidr: reqStr(),
-    allocatedTo: reqStr(),
-    rirAuthority: reqStr(),
+    delegationDepth: reqInt(),
+    holderOrganization: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,13 +508,13 @@ export const actionFlagScanRegistryEntry = defineCreateObjectAction({
   objectType: objScanRegistryEntry,
   apiName: "flag-scan-registry-entry",
   displayName: "Flag Scan Registry Entry",
-  description: "Flag a scan registry entry for manual review based on abuse analysis results.",
+  description: "Flags a scan registry entry as abusive based on geoAbuse analysis thresholds.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    scannedIp: reqStr(),
-    scanSource: reqStr(),
-    openPortCount: reqInt(),
+    scanSourceIp: reqStr(),
+    targetPrefixCidr: reqStr(),
+    scanProtocol: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -401,13 +527,13 @@ export const actionLogXrpcCommandInvocation = defineCreateObjectAction({
   objectType: objIpRegistryCommand,
   apiName: "log-xrpc-command-invocation",
   displayName: "Log XRPC Command Invocation",
-  description: "Record metadata about an XRPC command invocation including duration and outcome.",
+  description: "Records an XRPC command invocation with its execution mode and validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     commandName: reqStr(),
-    targetCollection: reqStr(),
     invokedAt: reqTs(),
+    isSuccessful: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

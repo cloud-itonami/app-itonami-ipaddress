@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagScanRegistryEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,8 +41,8 @@ export namespace flagScanRegistryEntry {
       nullable: false;
       type: 'string';
     };
-    firstSeenAt: {
-      displayName: 'FirstSeenAt';
+    flaggedAt: {
+      displayName: 'FlaggedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -53,26 +59,32 @@ export namespace flagScanRegistryEntry {
       nullable: true;
       type: 'boolean';
     };
-    lastWrittenAt: {
-      displayName: 'LastWrittenAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    openPortCount: {
-      displayName: 'OpenPortCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    scannedIp: {
-      displayName: 'ScannedIp';
+    scanProtocol: {
+      displayName: 'ScanProtocol';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    scanSource: {
-      displayName: 'ScanSource';
+    scanSourceIp: {
+      displayName: 'ScanSourceIp';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetPrefixCidr: {
+      displayName: 'TargetPrefixCidr';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,9 +104,11 @@ export namespace flagScanRegistryEntry {
   };
 
   /**
-   * Flag a scan registry entry for manual review based on abuse analysis results.
+   * Flags a scan registry entry as abusive based on geoAbuse analysis thresholds.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,19 +117,21 @@ export namespace flagScanRegistryEntry {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly firstSeenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly flaggedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isFlagged?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastWrittenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly openPortCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scannedIp: ActionParam.PrimitiveType<'string'>;
+    readonly scanProtocol: ActionParam.PrimitiveType<'string'>;
 
-    readonly scanSource: ActionParam.PrimitiveType<'string'>;
+    readonly scanSourceIp: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetPrefixCidr: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace flagScanRegistryEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Flag a scan registry entry for manual review based on abuse analysis results.
+     * Flags a scan registry entry as abusive based on geoAbuse analysis thresholds.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagScanRegistryEntry.Params,
@@ -140,30 +156,32 @@ export namespace flagScanRegistryEntry {
 }
 
 /**
- * Flag a scan registry entry for manual review based on abuse analysis results.
+ * Flags a scan registry entry as abusive based on geoAbuse analysis thresholds.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [firstSeenAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [flaggedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isFlagged]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastWrittenAt]
- * @param {ActionParam.PrimitiveType<"integer">} openPortCount
- * @param {ActionParam.PrimitiveType<"string">} scannedIp
- * @param {ActionParam.PrimitiveType<"string">} scanSource
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} scanProtocol
+ * @param {ActionParam.PrimitiveType<"string">} scanSourceIp
+ * @param {ActionParam.PrimitiveType<"string">} targetPrefixCidr
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagScanRegistryEntry extends ActionDefinition<flagScanRegistryEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagScanRegistryEntry';
-    description: 'Flag a scan registry entry for manual review based on abuse analysis results.';
+    description: 'Flags a scan registry entry as abusive based on geoAbuse analysis thresholds.';
     displayName: 'Flag Scan Registry Entry';
     modifiedEntities: {
       ScanRegistryEntry: {
