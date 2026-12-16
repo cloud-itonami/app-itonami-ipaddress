@@ -2,8 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PrefixAllocation } from './PrefixAllocation.js';
-import type { AutonomousSystemNumber } from './AutonomousSystemNumber.js';
 import type { ScanRegistryEntry } from './ScanRegistryEntry.js';
+import type { IpRegistryCommand } from './IpRegistryCommand.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,23 +22,28 @@ import type {
 export namespace IpAddressRecord {
   export type PropertyKeys =
     | 'abuseScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'geoCountryCode'
+    | 'geographicLatitude'
+    | 'geographicLongitude'
     | 'governanceStatus'
     | 'ipAddress'
-    | 'isVerified'
-    | 'lastWrittenAt'
+    | 'isFlagged'
+    | 'ontologyVerificationState'
     | 'prefixLength'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedAsns: AutonomousSystemNumber.ObjectSet;
-    readonly parentPrefix: $SingleLinkAccessor<PrefixAllocation>;
-    readonly scanEntries: ScanRegistryEntry.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly containingPrefix: $SingleLinkAccessor<PrefixAllocation>;
+    readonly relatedCommands: IpRegistryCommand.ObjectSet;
+    readonly relatedScanEntries: ScanRegistryEntry.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -46,6 +53,12 @@ export namespace IpAddressRecord {
      *   display name: 'AbuseScore'
      */
     readonly abuseScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +86,15 @@ export namespace IpAddressRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GeoCountryCode'
+     *   display name: 'GeographicLatitude'
      */
-    readonly geoCountryCode: $PropType['string'] | undefined;
+    readonly geographicLatitude: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GeographicLongitude'
+     */
+    readonly geographicLongitude: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -91,21 +110,27 @@ export namespace IpAddressRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsFlagged'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isFlagged: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastWrittenAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastWrittenAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PrefixLength'
      */
     readonly prefixLength: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +173,7 @@ export interface IpAddressRecord extends $ObjectTypeDefinition {
     strictProps: IpAddressRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IpAddressRecord';
-    description: 'A single IP address entry in the registry, written to the PDS substrate with authority-chain provenance.';
+    description: 'A single IP address entry in the registry with geolocation, abuse scoring, and RIR delegation metadata.';
     displayName: 'IP Address Record';
     icon: {
       type: 'blueprint';
@@ -157,15 +182,17 @@ export interface IpAddressRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedAsns: $ObjectMetadata.Link<AutonomousSystemNumber, true>;
-      parentPrefix: $ObjectMetadata.Link<PrefixAllocation, false>;
-      scanEntries: $ObjectMetadata.Link<ScanRegistryEntry, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      containingPrefix: $ObjectMetadata.Link<PrefixAllocation, false>;
+      relatedCommands: $ObjectMetadata.Link<IpRegistryCommand, true>;
+      relatedScanEntries: $ObjectMetadata.Link<ScanRegistryEntry, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,6 +204,12 @@ export interface IpAddressRecord extends $ObjectTypeDefinition {
        *   display name: 'AbuseScore'
        */
       abuseScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +237,15 @@ export interface IpAddressRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeoCountryCode'
+       *   display name: 'GeographicLatitude'
        */
-      geoCountryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      geographicLatitude: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GeographicLongitude'
+       */
+      geographicLongitude: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,21 +261,27 @@ export interface IpAddressRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsFlagged'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFlagged: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastWrittenAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastWrittenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PrefixLength'
        */
       prefixLength: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

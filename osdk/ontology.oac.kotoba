@@ -2,110 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.ipregistrywritepath.ontology
+(ontology cloud.itonami.ipregistryatonami.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-ipaddress")
-  (:iri-base "https://itonami.cloud/ns/ip-registry-write-path#")
+  (:iri-base "https://itonami.cloud/ns/ip-registry-atonami#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :ip-registry-write-path/IpAddressRecord
+  (class :ip-registry-atonami/IpAddressRecord
     (:extends [:kotoba/Resource])
-    (:implements [:ip-registry-write-path/DomainGovernedArtifact])
-    (:primary-key :ip-registry-write-path/entityId)
-    (:required [:ip-registry-write-path/entityId :ip-registry-write-path/ipAddress :ip-registry-write-path/prefixLength :ip-registry-write-path/geoCountryCode :ip-registry-write-path/abuseScore :ip-registry-write-path/lastWrittenAt :ip-registry-write-path/isVerified])
-    (:invariant "Every PrefixAllocation must have a valid parentPrefix or be at delegationDepth 0 (RIR level).")
-    (:meaning "Governs the hierarchical delegation from RIR through NIR, Provider, ASN, Prefix, down to IP address."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ip-registry-atonami/entityId)
+    (:required [:ip-registry-atonami/entityId :ip-registry-atonami/ipAddress :ip-registry-atonami/prefixLength :ip-registry-atonami/geographicLatitude :ip-registry-atonami/geographicLongitude :ip-registry-atonami/abuseScore :ip-registry-atonami/isFlagged])
+    (:invariant "Every PrefixAllocation must trace a valid delegation chain back to an RIR authority.")
+    (:meaning "Governs the RIR → NIR → Provider → ASN → Prefix → IP delegation hierarchy"))
 
-  (class :ip-registry-write-path/AutonomousSystemNumber
+  (class :ip-registry-atonami/AutonomousSystemNumber
     (:extends [:kotoba/Resource])
-    (:implements [:ip-registry-write-path/DomainGovernedArtifact])
-    (:primary-key :ip-registry-write-path/entityId)
-    (:required [:ip-registry-write-path/entityId :ip-registry-write-path/asnNumber :ip-registry-write-path/orgName :ip-registry-write-path/rirRegion :ip-registry-write-path/peerCount :ip-registry-write-path/lastWrittenAt :ip-registry-write-path/isActive])
-    (:invariant "A record with isVerified=true must have been cross-checked against the corresponding RIR delegated-stats source.")
-    (:meaning "Represents the verified-state invariant described in ADR-0001, ensuring records are backed by RIR delegated stats."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ip-registry-atonami/entityId)
+    (:required [:ip-registry-atonami/entityId :ip-registry-atonami/asnNumber :ip-registry-atonami/organizationName :ip-registry-atonami/countryCode :ip-registry-atonami/rirAuthority :ip-registry-atonami/isAuthorityVerified :ip-registry-atonami/verificationDigest])
+    (:invariant "A record cannot transition to VALIDATE_AND_EXECUTE without a matching validationDigest.")
+    (:meaning "Binds validation digests to execution modes per ADR-0001"))
 
-  (class :ip-registry-write-path/PrefixAllocation
+  (class :ip-registry-atonami/PrefixAllocation
     (:extends [:kotoba/Resource])
-    (:implements [:ip-registry-write-path/DomainGovernedArtifact])
-    (:primary-key :ip-registry-write-path/entityId)
-    (:required [:ip-registry-write-path/entityId :ip-registry-write-path/prefixCidr :ip-registry-write-path/allocatedTo :ip-registry-write-path/rirAuthority :ip-registry-write-path/delegationDepth :ip-registry-write-path/lastWrittenAt :ip-registry-write-path/isDelegated])
-    (:invariant "No objectType in this ontology may contain DID shell issuance logic; DID management belongs exclusively to ipaddress-actor.")
-    (:meaning "Enforces the ownership boundary between this repo (write path) and ipaddress-actor (DID shell owner)."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ip-registry-atonami/entityId)
+    (:required [:ip-registry-atonami/entityId :ip-registry-atonami/prefixCidr :ip-registry-atonami/delegationDepth :ip-registry-atonami/holderOrganization :ip-registry-atonami/isDelegationActive :ip-registry-atonami/propagatedAt])
+    (:invariant "Egress is denied by default; egressPermitted must be explicitly set to true.")
+    (:meaning "Enforces green-cross egress policy per ADR-2608130100"))
 
-  (class :ip-registry-write-path/PeeringSession
+  (class :ip-registry-atonami/PeeringSession
     (:extends [:kotoba/Resource])
-    (:implements [:ip-registry-write-path/DomainGovernedArtifact])
-    (:primary-key :ip-registry-write-path/entityId)
-    (:required [:ip-registry-write-path/entityId :ip-registry-write-path/peerAsnA :ip-registry-write-path/peerAsnB :ip-registry-write-path/peeringType :ip-registry-write-path/exchangePoint :ip-registry-write-path/lastWrittenAt :ip-registry-write-path/isSettled])
-    (:invariant "Re-invoking write-ip-address-record with identical properties must not create duplicate IpAddressRecord entries.")
-    (:meaning "Ensures that the 37 XRPC commands are idempotent when replayed against the PDS substrate."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ip-registry-atonami/entityId)
+    (:required [:ip-registry-atonami/entityId :ip-registry-atonami/sessionType :ip-registry-atonami/peeringPolicy :ip-registry-atonami/isSessionActive :ip-registry-atonami/establishedAt :ip-registry-atonami/lastFlapAt])
+    (:invariant "No IpRegistryCommand may target a DID shell owned by ipaddress-actor.")
+    (:meaning "Ensures writes target the etzhayyim PDS substrate and never cross repo ownership boundaries"))
 
-  (class :ip-registry-write-path/ScanRegistryEntry
+  (class :ip-registry-atonami/ScanRegistryEntry
     (:extends [:kotoba/Resource])
-    (:implements [:ip-registry-write-path/DomainGovernedArtifact])
-    (:primary-key :ip-registry-write-path/entityId)
-    (:required [:ip-registry-write-path/entityId :ip-registry-write-path/scannedIp :ip-registry-write-path/scanSource :ip-registry-write-path/openPortCount :ip-registry-write-path/firstSeenAt :ip-registry-write-path/lastWrittenAt :ip-registry-write-path/isFlagged])
-    (:invariant "Every PeeringSession must reference exactly two AutonomousSystemNumber instances that both have isActive=true.")
-    (:meaning "Maintains consistency of the network topology graph derived from peering and ASN relationships."))
-
-  (class :ip-registry-write-path/IpRegistryCommand
-    (:extends [:kotoba/Resource])
-    (:implements [:ip-registry-write-path/DomainGovernedArtifact])
-    (:primary-key :ip-registry-write-path/entityId)
-    (:required [:ip-registry-write-path/entityId :ip-registry-write-path/commandName :ip-registry-write-path/targetCollection :ip-registry-write-path/invokedAt :ip-registry-write-path/durationMs :ip-registry-write-path/succeeded])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ip-registry-atonami/entityId)
+    (:required [:ip-registry-atonami/entityId :ip-registry-atonami/scanSourceIp :ip-registry-atonami/targetPrefixCidr :ip-registry-atonami/scanProtocol :ip-registry-atonami/isFlagged :ip-registry-atonami/flaggedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of one of the 37 XRPC commands executed against the PDS write path, tracking invocation metadata."))
+    (:meaning "An entry in the scan registry tracking active network scanning activity against IP ranges."))
 
-  (relation :ip-registry-write-path/containsIpAddress
-    (:from :ip-registry-write-path/PrefixAllocation)
-    (:to :ip-registry-write-path/IpAddressRecord)
-    (:foreign-key :ip-registry-write-path/entityId))
+  (class :ip-registry-atonami/IpRegistryCommand
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ip-registry-atonami/entityId)
+    (:required [:ip-registry-atonami/entityId :ip-registry-atonami/commandName :ip-registry-atonami/invokedAt :ip-registry-atonami/isSuccessful])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An XRPC command invocation record tracking the execution of registry write operations against the etzhayyim substrate."))
 
-  (relation :ip-registry-write-path/assignedToAsn
-    (:from :ip-registry-write-path/IpAddressRecord)
-    (:to :ip-registry-write-path/AutonomousSystemNumber)
-    (:foreign-key :ip-registry-write-path/entityId))
+  (relation :ip-registry-atonami/containsIpAddress
+    (:from :ip-registry-atonami/PrefixAllocation)
+    (:to :ip-registry-atonami/IpAddressRecord)
+    (:foreign-key :ip-registry-atonami/entityId))
 
-  (relation :ip-registry-write-path/peersWithAsn
-    (:from :ip-registry-write-path/AutonomousSystemNumber)
-    (:to :ip-registry-write-path/PeeringSession)
-    (:foreign-key :ip-registry-write-path/entityId))
+  (relation :ip-registry-atonami/ownedByAutonomousSystem
+    (:from :ip-registry-atonami/PrefixAllocation)
+    (:to :ip-registry-atonami/AutonomousSystemNumber)
+    (:foreign-key :ip-registry-atonami/entityId))
 
-  (relation :ip-registry-write-path/observesScanEntry
-    (:from :ip-registry-write-path/IpAddressRecord)
-    (:to :ip-registry-write-path/ScanRegistryEntry)
-    (:foreign-key :ip-registry-write-path/entityId))
+  (relation :ip-registry-atonami/peersWithAutonomousSystem
+    (:from :ip-registry-atonami/PeeringSession)
+    (:to :ip-registry-atonami/AutonomousSystemNumber)
+    (:foreign-key :ip-registry-atonami/entityId))
 
-  (action :ip-registry-write-path/write-ip-address-record
-    (:target :ip-registry-write-path/IpAddressRecord)
+  (relation :ip-registry-atonami/targetsScanRegistryEntry
+    (:from :ip-registry-atonami/IpAddressRecord)
+    (:to :ip-registry-atonami/ScanRegistryEntry)
+    (:foreign-key :ip-registry-atonami/entityId))
+
+  (relation :ip-registry-atonami/invokedByCommand
+    (:from :ip-registry-atonami/IpAddressRecord)
+    (:to :ip-registry-atonami/IpRegistryCommand)
+    (:foreign-key :ip-registry-atonami/entityId))
+
+  (cross-relation :ip-registry-atonami/ipRegistryAtonamiToRepositoryAnchor
+    (:from :ip-registry-atonami/IpAddressRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :ip-registry-atonami/repositoryAnchorId))
+
+  (cross-relation :ip-registry-atonami/ipRegistryAtonamiToCanonicalParent
+    (:from :ip-registry-atonami/IpAddressRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :ip-registry-atonami/canonicalTargetId))
+
+  (action :ip-registry-atonami/write-ip-address-record
+    (:target :ip-registry-atonami/IpAddressRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Write or update an IP address record to the PDS substrate via the XRPC write path."))
+    (:meaning "Creates or updates an IP address record in the registry with geolocation and abuse scoring data."))
 
-  (action :ip-registry-write-path/verify-asn-authority
-    (:target :ip-registry-write-path/AutonomousSystemNumber)
+  (action :ip-registry-atonami/verify-asn-authority
+    (:target :ip-registry-atonami/AutonomousSystemNumber)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Verify an ASN's authority chain against RIR delegated statistics and mark as verified."))
+    (:meaning "Runs authority verification for an ASN against RIR delegated-stats and RDAP sources."))
 
-  (action :ip-registry-write-path/propagate-prefix-delegation
-    (:target :ip-registry-write-path/PrefixAllocation)
+  (action :ip-registry-atonami/propagate-prefix-delegation
+    (:target :ip-registry-atonami/PrefixAllocation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Propagate a prefix delegation from a parent prefix to a child prefix in the authority chain."))
+    (:meaning "Propagates a prefix delegation chain from RIR through NIR to the end holder."))
 
-  (action :ip-registry-write-path/flag-scan-registry-entry
-    (:target :ip-registry-write-path/ScanRegistryEntry)
+  (action :ip-registry-atonami/flag-scan-registry-entry
+    (:target :ip-registry-atonami/ScanRegistryEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Flag a scan registry entry for manual review based on abuse analysis results."))
+    (:meaning "Flags a scan registry entry as abusive based on geoAbuse analysis thresholds."))
 
-  (action :ip-registry-write-path/log-xrpc-command-invocation
-    (:target :ip-registry-write-path/IpRegistryCommand)
+  (action :ip-registry-atonami/log-xrpc-command-invocation
+    (:target :ip-registry-atonami/IpRegistryCommand)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record metadata about an XRPC command invocation including duration and outcome."))
+    (:meaning "Records an XRPC command invocation with its execution mode and validation digest."))
 
 )

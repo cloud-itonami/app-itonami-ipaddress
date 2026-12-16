@@ -17,25 +17,33 @@ import type {
 
 export namespace ScanRegistryEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstSeenAt'
+    | 'flaggedAt'
     | 'governanceStatus'
     | 'isFlagged'
-    | 'lastWrittenAt'
-    | 'openPortCount'
-    | 'scannedIp'
-    | 'scanSource'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'scanProtocol'
+    | 'scanSourceIp'
+    | 'targetPrefixCidr'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observedIp: $SingleLinkAccessor<IpAddressRecord>;
+    readonly targetedIpAddress: $SingleLinkAccessor<IpAddressRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +71,9 @@ export namespace ScanRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'FirstSeenAt'
+     *   display name: 'FlaggedAt'
      */
-    readonly firstSeenAt: $PropType['timestamp'] | undefined;
+    readonly flaggedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +89,33 @@ export namespace ScanRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'LastWrittenAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastWrittenAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OpenPortCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly openPortCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScannedIp'
+     *   display name: 'ScanProtocol'
      */
-    readonly scannedIp: $PropType['string'] | undefined;
+    readonly scanProtocol: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScanSource'
+     *   display name: 'ScanSourceIp'
      */
-    readonly scanSource: $PropType['string'] | undefined;
+    readonly scanSourceIp: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetPrefixCidr'
+     */
+    readonly targetPrefixCidr: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface ScanRegistryEntry extends $ObjectTypeDefinition {
     strictProps: ScanRegistryEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScanRegistryEntry';
-    description: 'An entry from scan registry analysis tracking which IPs are actively observed in network scans.';
+    description: 'An entry in the scan registry tracking active network scanning activity against IP ranges.';
     displayName: 'Scan Registry Entry';
     icon: {
       type: 'blueprint';
@@ -153,18 +167,24 @@ export interface ScanRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observedIp: $ObjectMetadata.Link<IpAddressRecord, false>;
+      targetedIpAddress: $ObjectMetadata.Link<IpAddressRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,9 +212,9 @@ export interface ScanRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstSeenAt'
+       *   display name: 'FlaggedAt'
        */
-      firstSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      flaggedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +230,33 @@ export interface ScanRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastWrittenAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastWrittenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OpenPortCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      openPortCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScannedIp'
+       *   display name: 'ScanProtocol'
        */
-      scannedIp: $PropertyDef<'string', 'nullable', 'single'>;
+      scanProtocol: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScanSource'
+       *   display name: 'ScanSourceIp'
        */
-      scanSource: $PropertyDef<'string', 'nullable', 'single'>;
+      scanSourceIp: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetPrefixCidr'
+       */
+      targetPrefixCidr: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

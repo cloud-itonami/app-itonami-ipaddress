@@ -17,25 +17,33 @@ import type {
 
 export namespace PeeringSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'exchangePoint'
+    | 'establishedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSettled'
-    | 'lastWrittenAt'
-    | 'peerAsnA'
-    | 'peerAsnB'
-    | 'peeringType'
+    | 'isSessionActive'
+    | 'lastFlapAt'
+    | 'ontologyVerificationState'
+    | 'peeringPolicy'
+    | 'repositoryAnchorId'
+    | 'sessionType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly peerAsn: $SingleLinkAccessor<AutonomousSystemNumber>;
+    readonly peeringSessions: AutonomousSystemNumber.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,9 +65,9 @@ export namespace PeeringSession {
     /**
      *   property status: active
      *
-     *   display name: 'ExchangePoint'
+     *   display name: 'EstablishedAt'
      */
-    readonly exchangePoint: $PropType['string'] | undefined;
+    readonly establishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,33 +83,39 @@ export namespace PeeringSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsSettled'
+     *   display name: 'IsSessionActive'
      */
-    readonly isSettled: $PropType['boolean'] | undefined;
+    readonly isSessionActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastWrittenAt'
+     *   display name: 'LastFlapAt'
      */
-    readonly lastWrittenAt: $PropType['timestamp'] | undefined;
+    readonly lastFlapAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeerAsnA'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly peerAsnA: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeerAsnB'
+     *   display name: 'PeeringPolicy'
      */
-    readonly peerAsnB: $PropType['integer'] | undefined;
+    readonly peeringPolicy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeeringType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly peeringType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionType'
+     */
+    readonly sessionType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface PeeringSession extends $ObjectTypeDefinition {
     strictProps: PeeringSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PeeringSession';
-    description: 'A peering relationship between two autonomous systems, tracked via peeringRirRegistry analysis.';
+    description: 'A BGP peering relationship between two autonomous systems with session state and policy metadata.';
     displayName: 'Peering Session';
     icon: {
       type: 'blueprint';
@@ -153,18 +167,24 @@ export interface PeeringSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      peerAsn: $ObjectMetadata.Link<AutonomousSystemNumber, false>;
+      peeringSessions: $ObjectMetadata.Link<AutonomousSystemNumber, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,9 +206,9 @@ export interface PeeringSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExchangePoint'
+       *   display name: 'EstablishedAt'
        */
-      exchangePoint: $PropertyDef<'string', 'nullable', 'single'>;
+      establishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +224,39 @@ export interface PeeringSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSettled'
+       *   display name: 'IsSessionActive'
        */
-      isSettled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isSessionActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastWrittenAt'
+       *   display name: 'LastFlapAt'
        */
-      lastWrittenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastFlapAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeerAsnA'
+       *   display name: 'OntologyVerificationState'
        */
-      peerAsnA: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeerAsnB'
+       *   display name: 'PeeringPolicy'
        */
-      peerAsnB: $PropertyDef<'integer', 'nullable', 'single'>;
+      peeringPolicy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeeringType'
+       *   display name: 'RepositoryAnchorId'
        */
-      peeringType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionType'
+       */
+      sessionType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

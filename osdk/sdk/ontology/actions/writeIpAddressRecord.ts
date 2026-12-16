@@ -17,6 +17,12 @@ export namespace writeIpAddressRecord {
       nullable: true;
       type: 'double';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,11 +47,17 @@ export namespace writeIpAddressRecord {
       nullable: false;
       type: 'string';
     };
-    geoCountryCode: {
-      displayName: 'GeoCountryCode';
+    geographicLatitude: {
+      displayName: 'GeographicLatitude';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
+    };
+    geographicLongitude: {
+      displayName: 'GeographicLongitude';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,23 +71,29 @@ export namespace writeIpAddressRecord {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isFlagged: {
+      displayName: 'IsFlagged';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastWrittenAt: {
-      displayName: 'LastWrittenAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     prefixLength: {
       displayName: 'PrefixLength';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +110,12 @@ export namespace writeIpAddressRecord {
   };
 
   /**
-   * Write or update an IP address record to the PDS substrate via the XRPC write path.
+   * Creates or updates an IP address record in the registry with geolocation and abuse scoring data.
    */
   export interface Params {
     readonly abuseScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,17 +125,21 @@ export namespace writeIpAddressRecord {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly geoCountryCode: ActionParam.PrimitiveType<'string'>;
+    readonly geographicLatitude: ActionParam.PrimitiveType<'double'>;
+
+    readonly geographicLongitude?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly ipAddress: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isFlagged?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastWrittenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly prefixLength: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace writeIpAddressRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Write or update an IP address record to the PDS substrate via the XRPC write path.
+     * Creates or updates an IP address record in the registry with geolocation and abuse scoring data.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: writeIpAddressRecord.Params,
@@ -140,30 +164,33 @@ export namespace writeIpAddressRecord {
 }
 
 /**
- * Write or update an IP address record to the PDS substrate via the XRPC write path.
+ * Creates or updates an IP address record in the registry with geolocation and abuse scoring data.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"double">} [abuseScore]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} geoCountryCode
+ * @param {ActionParam.PrimitiveType<"double">} geographicLatitude
+ * @param {ActionParam.PrimitiveType<"double">} [geographicLongitude]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} ipAddress
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastWrittenAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFlagged]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} prefixLength
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface writeIpAddressRecord extends ActionDefinition<writeIpAddressRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'writeIpAddressRecord';
-    description: 'Write or update an IP address record to the PDS substrate via the XRPC write path.';
+    description: 'Creates or updates an IP address record in the registry with geolocation and abuse scoring data.';
     displayName: 'Write IP Address Record';
     modifiedEntities: {
       IpAddressRecord: {

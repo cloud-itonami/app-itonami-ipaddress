@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { IpAddressRecord } from './IpAddressRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,22 +17,31 @@ import type {
 
 export namespace IpRegistryCommand {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'commandName'
     | 'createdAt'
-    | 'durationMs'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'invokedAt'
-    | 'succeeded'
-    | 'targetCollection'
+    | 'isSuccessful'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
-  export type Links = {};
+  export interface Links {
+    readonly invokingIpAddress: $SingleLinkAccessor<IpAddressRecord>;
+  }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,12 +54,6 @@ export namespace IpRegistryCommand {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DurationMs'
-     */
-    readonly durationMs: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +87,21 @@ export namespace IpRegistryCommand {
     /**
      *   property status: active
      *
-     *   display name: 'Succeeded'
+     *   display name: 'IsSuccessful'
      */
-    readonly succeeded: $PropType['boolean'] | undefined;
+    readonly isSuccessful: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetCollection'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly targetCollection: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,8 +144,8 @@ export interface IpRegistryCommand extends $ObjectTypeDefinition {
     strictProps: IpRegistryCommand.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IpRegistryCommand';
-    description: 'A record of one of the 37 XRPC commands executed against the PDS write path, tracking invocation metadata.';
-    displayName: 'Registry Command';
+    description: 'An XRPC command invocation record tracking the execution of registry write operations against the etzhayyim substrate.';
+    displayName: 'IP Registry Command';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -143,16 +153,24 @@ export interface IpRegistryCommand extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {};
+    links: {
+      invokingIpAddress: $ObjectMetadata.Link<IpAddressRecord, false>;
+    };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -165,12 +183,6 @@ export interface IpRegistryCommand extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DurationMs'
-       */
-      durationMs: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,15 +216,21 @@ export interface IpRegistryCommand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Succeeded'
+       *   display name: 'IsSuccessful'
        */
-      succeeded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetCollection'
+       *   display name: 'OntologyVerificationState'
        */
-      targetCollection: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

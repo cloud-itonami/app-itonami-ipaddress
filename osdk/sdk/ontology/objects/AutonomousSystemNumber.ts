@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IpAddressRecord } from './IpAddressRecord.js';
+import type { PrefixAllocation } from './PrefixAllocation.js';
 import type { PeeringSession } from './PeeringSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,22 +19,25 @@ import type {
 export namespace AutonomousSystemNumber {
   export type PropertyKeys =
     | 'asnNumber'
+    | 'canonicalTargetId'
+    | 'countryCode'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastWrittenAt'
-    | 'orgName'
-    | 'peerCount'
-    | 'rirRegion'
+    | 'isAuthorityVerified'
+    | 'ontologyVerificationState'
+    | 'organizationName'
+    | 'repositoryAnchorId'
+    | 'rirAuthority'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verificationDigest';
 
   export interface Links {
-    readonly ipAddressRecords: $SingleLinkAccessor<IpAddressRecord>;
-    readonly peeringSessions: PeeringSession.ObjectSet;
+    readonly owningAutonomousSystem: $SingleLinkAccessor<PrefixAllocation>;
+    readonly peerAutonomousSystem: $SingleLinkAccessor<PeeringSession>;
   }
 
   export interface Props {
@@ -44,6 +47,18 @@ export namespace AutonomousSystemNumber {
      *   display name: 'AsnNumber'
      */
     readonly asnNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CountryCode'
+     */
+    readonly countryCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +92,33 @@ export namespace AutonomousSystemNumber {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsAuthorityVerified'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isAuthorityVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastWrittenAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastWrittenAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrgName'
+     *   display name: 'OrganizationName'
      */
-    readonly orgName: $PropType['string'] | undefined;
+    readonly organizationName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeerCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly peerCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RirRegion'
+     *   display name: 'RirAuthority'
      */
-    readonly rirRegion: $PropType['string'] | undefined;
+    readonly rirAuthority: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,6 +131,12 @@ export namespace AutonomousSystemNumber {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerificationDigest'
+     */
+    readonly verificationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,7 +167,7 @@ export interface AutonomousSystemNumber extends $ObjectTypeDefinition {
     strictProps: AutonomousSystemNumber.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AutonomousSystemNumber';
-    description: 'An Autonomous System Number (ASN) entry in the registry with peering and routing authority chain.';
+    description: 'An Autonomous System Number (ASN) registered with an RIR, with peering and routing authority metadata.';
     displayName: 'Autonomous System Number';
     icon: {
       type: 'blueprint';
@@ -155,14 +176,14 @@ export interface AutonomousSystemNumber extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ipAddressRecords: $ObjectMetadata.Link<IpAddressRecord, false>;
-      peeringSessions: $ObjectMetadata.Link<PeeringSession, true>;
+      owningAutonomousSystem: $ObjectMetadata.Link<PrefixAllocation, false>;
+      peerAutonomousSystem: $ObjectMetadata.Link<PeeringSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,6 +195,18 @@ export interface AutonomousSystemNumber extends $ObjectTypeDefinition {
        *   display name: 'AsnNumber'
        */
       asnNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CountryCode'
+       */
+      countryCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +240,33 @@ export interface AutonomousSystemNumber extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsAuthorityVerified'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAuthorityVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastWrittenAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastWrittenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrgName'
+       *   display name: 'OrganizationName'
        */
-      orgName: $PropertyDef<'string', 'nullable', 'single'>;
+      organizationName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeerCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      peerCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RirRegion'
+       *   display name: 'RirAuthority'
        */
-      rirRegion: $PropertyDef<'string', 'nullable', 'single'>;
+      rirAuthority: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,6 +279,12 @@ export interface AutonomousSystemNumber extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerificationDigest'
+       */
+      verificationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AutonomousSystemNumber';
     status: 'ACTIVE';

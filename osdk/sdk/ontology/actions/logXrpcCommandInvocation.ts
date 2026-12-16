@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace logXrpcCommandInvocation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     commandName: {
       displayName: 'CommandName';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace logXrpcCommandInvocation {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    durationMs: {
-      displayName: 'DurationMs';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,16 +59,22 @@ export namespace logXrpcCommandInvocation {
       nullable: false;
       type: 'timestamp';
     };
-    succeeded: {
-      displayName: 'Succeeded';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    targetCollection: {
-      displayName: 'TargetCollection';
+    isSuccessful: {
+      displayName: 'IsSuccessful';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +92,14 @@ export namespace logXrpcCommandInvocation {
   };
 
   /**
-   * Record metadata about an XRPC command invocation including duration and outcome.
+   * Records an XRPC command invocation with its execution mode and validation digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly commandName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly durationMs?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +111,11 @@ export namespace logXrpcCommandInvocation {
 
     readonly invokedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly succeeded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isSuccessful: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly targetCollection: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace logXrpcCommandInvocation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record metadata about an XRPC command invocation including duration and outcome.
+     * Records an XRPC command invocation with its execution mode and validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: logXrpcCommandInvocation.Params,
@@ -132,29 +140,30 @@ export namespace logXrpcCommandInvocation {
 }
 
 /**
- * Record metadata about an XRPC command invocation including duration and outcome.
+ * Records an XRPC command invocation with its execution mode and validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} commandName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [durationMs]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} invokedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [succeeded]
- * @param {ActionParam.PrimitiveType<"string">} targetCollection
+ * @param {ActionParam.PrimitiveType<"boolean">} isSuccessful
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface logXrpcCommandInvocation extends ActionDefinition<logXrpcCommandInvocation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'logXrpcCommandInvocation';
-    description: 'Record metadata about an XRPC command invocation including duration and outcome.';
+    description: 'Records an XRPC command invocation with its execution mode and validation digest.';
     displayName: 'Log XRPC Command Invocation';
     modifiedEntities: {
       IpRegistryCommand: {
